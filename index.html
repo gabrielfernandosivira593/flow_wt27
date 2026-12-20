@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FLOW WT '27 · Surf World Tour</title>
+    <meta
+      name="description"
+      content="Nueve paradas. Tres continentes. Previsión de surf con estética arcade."
+    />
+    <link rel="shortcut icon" href="img/favicon.jpg" type="image/x-icon">
+
+    <!-- Fuentes (sustituye por las tuyas en css/estilos.css → :root) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Librerías en local (sin CDN) -->
+    <link rel="stylesheet" href="vendor/slick/slick.css" />
+    <link rel="stylesheet" href="vendor/aos/aos.css" />
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body>
+    <a class="saltar" href="#challenge">Saltar al contenido</a>
+
+    <!-- ===================== NAVBAR ===================== -->
+    <!-- AITANA -->
+
+    <main>
+      <!-- ===================== HERO ===================== -->
+      <!-- AITANA -->
+
+      <!-- ===================== MARQUESINA TRIPLE ===================== -->
+      <section class="marquesina" aria-label="Bienvenida">
+        <div
+          class="marquesina__fila marquesina__fila--mono marquesina__fila--izq"
+        >
+          <div class="marquesina__pista">
+            <span>COURSE SELECT</span><i class="sep-cuadro"></i><span>RANK</span
+            ><i class="sep-cuadro"></i><span>TIME</span
+            ><i class="sep-cuadro"></i><span>BEST LAP</span
+            ><i class="sep-cuadro"></i><span>NEW RECORD</span
+            ><i class="sep-cuadro"></i><span>TURBO</span
+            ><i class="sep-cuadro"></i><span>RACE RESULTS</span
+            ><i class="sep-cuadro"></i><span>TO ADVANCE</span
+            ><i class="sep-cuadro"></i>
+          </div>
+        </div>
+        <div
+          class="marquesina__fila marquesina__fila--grande marquesina__fila--der"
+        >
+          <div class="marquesina__pista">
+            <span lang="ja">ようこそ</span><i class="sep-flecha">►</i
+            ><span lang="tl">MALIGAYANG PAGDATING</span
+            ><i class="sep-flecha">►</i><span lang="id">SELAMAT DATANG</span
+            ><i class="sep-flecha">►</i><span lang="pt">BEM-VINDOS</span
+            ><i class="sep-flecha">►</i><span>BIENVENIDOS</span
+            ><i class="sep-flecha">►</i><span lang="eu">ONGI ETORRI</span
+            ><i class="sep-flecha">►</i><span lang="fr">BIENVENUE</span
+            ><i class="sep-flecha">►</i><span lang="en">WELCOME</span
+            ><i class="sep-flecha">►</i>
+          </div>
+        </div>
+        <div
+          class="marquesina__fila marquesina__fila--mono marquesina__fila--izq"
+        >
+          <div class="marquesina__pista">
+            <span>SWELL</span><i class="sep-cuadro"></i><span>OFFSHORE</span
+            ><i class="sep-cuadro"></i><span>GLASSY</span
+            ><i class="sep-cuadro"></i><span>LINE-UP</span
+            ><i class="sep-cuadro"></i><span>SET</span><i class="sep-cuadro"></i
+            ><span>PEAK</span><i class="sep-cuadro"></i><span>DROP IN</span
+            ><i class="sep-cuadro"></i><span>BARREL</span
+            ><i class="sep-cuadro"></i><span>DUCK DIVE</span
+            ><i class="sep-cuadro"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CHALLENGE CIRCUIT ===================== -->
+      <section class="seccion challenge" id="challenge">
+        <div class="contenedor">
+          <h2 class="etiqueta-seccion" data-aos="fade-up">Challenge Circuit</h2>
+
+          <div class="challenge__controles" data-aos="fade-up">
+            <div
+              class="selector selector--filtros"
+              role="group"
+              aria-label="Filtrar por continente"
+            >
+              <button
+                type="button"
+                class="selector__opcion is-activo"
+                data-filtro="todas"
+                aria-pressed="true"
+              >
+                Todas
+              </button>
+              <button
+                type="button"
+                class="selector__opcion"
+                data-filtro="asia"
+                aria-pressed="false"
+              >
+                Asia
+              </button>
+              <button
+                type="button"
+                class="selector__opcion"
+                data-filtro="europa"
+                aria-pressed="false"
+              >
+                Europa
+              </button>
+              <button
+                type="button"
+                class="selector__opcion"
+                data-filtro="america"
+                aria-pressed="false"
+              >
+                América
+              </button>
+            </div>
+            <div class="flechas">
+              <button
+                type="button"
+                class="flecha js-anterior"
+                aria-label="Parada anterior"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                class="flecha js-siguiente"
+                aria-label="Parada siguiente"
+              >
+                →
+              </button>
+            </div>
+          </div>
+
+          <!-- Estados de carga y error -->
+          <div
+            class="estado-api js-estado-api"
+            role="status"
+            aria-live="polite"
+          >
+            <p class="estado-api__texto">
+              <span class="cargando">Loading</span>
+            </p>
+          </div>
+
+          <div class="slider js-slider" data-aos="fade-up"></div>
+        </div>
+      </section>
+
+      <!-- ===================== MARQUESINA DOBLE ===================== -->
+      <section class="marquesina-doble" aria-label="Multijugador">
+        <div class="marquesina-doble__panel marquesina__fila--izq">
+          <div class="marquesina__pista">
+            <span>PLAYER 1</span><i class="sep-punto"></i><span>READY</span
+            ><i class="sep-punto"></i><span>PLAYER 1</span
+            ><i class="sep-punto"></i><span>READY</span
+            ><i class="sep-punto"></i>
+          </div>
+        </div>
+        <div class="marquesina-doble__panel marquesina__fila--der">
+          <div class="marquesina__pista">
+            <span>PLAYER 2</span><i class="sep-punto"></i><span>READY</span
+            ><i class="sep-punto"></i><span>PLAYER 2</span
+            ><i class="sep-punto"></i><span>READY</span
+            ><i class="sep-punto"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MULTI-PLAYER ===================== -->
+      <!-- OLIVIA -->
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <!-- OLIVIA -->
+
+    <!-- ===================== MODAL ===================== -->
+    <div
+      class="modal"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-nombre"
+      hidden
+    >
+      <div class="modal__fondo js-cerrar-modal"></div>
+      <div class="modal__caja" tabindex="-1">
+        <div class="modal__contenido js-modal-contenido"></div>
+      </div>
+    </div>
+
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/slick/slick.min.js"></script>
+    <script src="vendor/aos/aos.js"></script>
+    <script src="js/paradas.js"></script>
+    <script src="js/reglas.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
