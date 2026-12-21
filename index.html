@@ -260,10 +260,75 @@
 
       <!-- ===================== MULTI-PLAYER ===================== -->
       <!-- OLIVIA -->
+      <section class="seccion multiplayer" id="multiplayer">
+        <div class="contenedor">
+          <h2 class="etiqueta-seccion" data-aos="fade-up">Multi-Player</h2>
+          <p class="multiplayer__frase" data-aos="fade-up">
+            Elige dos paradas y compáralas el mismo día.
+          </p>
+
+          <div class="personajes js-personajes" data-aos="fade-up"></div>
+
+          <div
+            class="selector selector--dias js-dias-comparador"
+            role="group"
+            aria-label="Día de la comparación"
+          ></div>
+
+          <div class="arena" aria-live="polite">
+            <article
+              class="panel panel--1p js-panel"
+              data-jugador="1"
+            ></article>
+            <div class="arena__vs" aria-hidden="true">VS</div>
+            <article
+              class="panel panel--2p js-panel"
+              data-jugador="2"
+            ></article>
+          </div>
+
+          <div
+            class="tabla js-tabla"
+            role="table"
+            aria-label="Comparación de datos"
+          ></div>
+
+          <div class="aviso" data-aos="fade-up">
+            <p class="aviso__etiqueta">Aviso</p>
+            <p class="aviso__texto">
+              Datos de previsión orientativos.
+              <span
+                >Comprueba siempre las condiciones en la playa antes de entrar
+                al agua.</span
+              >
+            </p>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- ===================== FOOTER ===================== -->
     <!-- OLIVIA -->
+
+    <footer class="footer">
+      <div class="footer__meta" aria-hidden="true"></div>
+      <div class="footer__contenido contenedor">
+        <p class="footer__credito">© FLOW WT ’27</p>
+        <p class="footer__finish" aria-hidden="true">FINISH</p>
+        <p class="footer__credito footer__credito--der">
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener"
+            >Open-Meteo</a
+          >
+          (<a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener"
+            >CC BY 4.0</a
+          >)
+        </p>
+      </div>
+    </footer>
 
     <!-- ===================== MODAL ===================== -->
     <div
