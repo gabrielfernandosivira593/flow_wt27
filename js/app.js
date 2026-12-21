@@ -124,10 +124,20 @@
   const urlCon = (base, params) =>
     base + "?" + $.param(params).replace(/%2C/g, ",");
 
-  /* ---------------------------------------------------------
-     2. PETICIONES
+   /* ---------------------------------------------------------
+     2. PETICIONES (fetch)
      --------------------------------------------------------- */
 
+  // fetch solo falla si no hay conexión.
+  async function pedirJSON(base, params) {
+    // Open-Meteo admite las comas sin codificar en las listas de coordenadas
+    const consulta = new URLSearchParams(params).toString().replace(/%2C/g, ",");
+    const res = await fetch(`${base}?${consulta}`);
+    if (!res.ok) throw new Error(`Error ${res.status} en ${base}`);
+    return res.json();
+  }
+
+  // Marine + Forecast para las 9 paradas a la vez → [datosMarina, datosTiempo]
   function pedirPrevision() {
     const comun = {
       latitude: PARADAS.map((p) => p.lat).join(","),
@@ -136,66 +146,47 @@
       past_days: 1, // cubre la diferencia horaria con España
       forecast_days: 8,
     };
-    const marina = $.getJSON(
-      urlCon(
-        API.marina,
-        $.extend({}, comun, {
-          hourly:
-            "wave_height,wave_period,swell_wave_period,sea_level_height_msl,sea_surface_temperature",
-          cell_selection: "sea",
-        }),
-      ),
-    );
-    const tiempo = $.getJSON(
-      urlCon(
-        API.tiempo,
-        $.extend({}, comun, {
-          hourly: "wind_speed_10m,wind_direction_10m",
-          wind_speed_unit: "kmh",
-        }),
-      ),
-    );
-    return $.when(marina, tiempo);
+    const marina = pedirJSON(API.marina, {
+      ...comun,
+      hourly:
+        "wave_height,wave_period,swell_wave_period,sea_level_height_msl,sea_surface_temperature",
+      cell_selection: "sea",
+    });
+    const tiempo = pedirJSON(API.tiempo, {
+      ...comun,
+      hourly: "wind_speed_10m,wind_direction_10m",
+      wind_speed_unit: "kmh",
+    });
+    return Promise.all([marina, tiempo]);
   }
 
   // Geocoding: localidad · región · país. Elige el resultado más cercano a la parada.
-  function buscarLugar(p) {
-    const resultado = $.Deferred();
-    let intento = 0;
+  // Prueba los nombres de p.geo.buscar en orden; si ninguno funciona, devuelve null.
+  async function buscarLugar(p) {
+    for (const nombre of p.geo.buscar) {
+      try {
+        const r = await pedirJSON(API.geo, {
+          name: nombre,
+          count: 10,
+          language: "es",
+          format: "json",
+          countryCode: p.geo.pais,
+        });
+        if (!r.results || !r.results.length) continue;
 
-    (function siguiente() {
-      if (intento >= p.geo.buscar.length) {
-        resultado.resolve(null);
-        return;
+        const distancia = (x) => Math.hypot(x.latitude - p.lat, x.longitude - p.lon);
+        const m = [...r.results].sort((a, b) => distancia(a) - distancia(b))[0];
+        return {
+          lugar: m.name,
+          region: m[p.geo.region] || m.admin1 || "",
+          pais: m.country || "",
+          zona: m.timezone,
+        };
+      } catch (error) {
+        // Si falla esta búsqueda, se prueba con el siguiente nombre
       }
-      $.getJSON(API.geo, {
-        name: p.geo.buscar[intento++],
-        count: 10,
-        language: "es",
-        format: "json",
-        countryCode: p.geo.pais,
-      })
-        .done((r) => {
-          if (!r || !r.results || !r.results.length) {
-            siguiente();
-            return;
-          }
-          const distancia = (x) =>
-            Math.hypot(x.latitude - p.lat, x.longitude - p.lon);
-          const m = r.results
-            .slice()
-            .sort((a, b) => distancia(a) - distancia(b))[0];
-          resultado.resolve({
-            lugar: m.name,
-            region: m[p.geo.region] || m.admin1 || "",
-            pais: m.country || "",
-            zona: m.timezone,
-          });
-        })
-        .fail(siguiente);
-    })();
-
-    return resultado.promise();
+    }
+    return null;
   }
 
   /* ---------------------------------------------------------
@@ -862,34 +853,19 @@
      8. ARRANQUE
      --------------------------------------------------------- */
 
-  function cargarDatos() {
+    function cargarDatos() {
     mostrarEstadoApi("cargando");
     $(".challenge").removeClass("is-listo");
 
-    $.when(pedirPrevision(), $.when.apply($, PARADAS.map(buscarLugar)))
-      .done(function (prevision, lugares) {
-        // prevision = [[marina, estado, xhr], [tiempo, estado, xhr]]
-        // lugares   = un resultado de Geocoding por parada (o null)
-        if (!Array.isArray(lugares)) lugares = [lugares];
-        let marina = prevision[0][0];
-        let tiempo = prevision[1][0];
-        if (!Array.isArray(marina)) marina = [marina];
-        if (!Array.isArray(tiempo)) tiempo = [tiempo];
+    Promise.all([pedirPrevision(), Promise.all(PARADAS.map(buscarLugar))])
+      .then(([[datosMarina, datosTiempo], lugares]) => {
+        // Con varias coordenadas, la API devuelve un array (una entrada por parada)
+        const marina = Array.isArray(datosMarina) ? datosMarina : [datosMarina];
+        const tiempo = Array.isArray(datosTiempo) ? datosTiempo : [datosTiempo];
 
-        try {
-          PARADAS.forEach((p, i) => {
-            estado.datos[p.id] = procesarParada(
-              p,
-              marina[i],
-              tiempo[i],
-              lugares[i] || null,
-            );
-          });
-        } catch (err) {
-          console.error(err);
-          mostrarEstadoApi("error");
-          return;
-        }
+        PARADAS.forEach((p, i) => {
+          estado.datos[p.id] = procesarParada(p, marina[i], tiempo[i], lugares[i]);
+        });
 
         estado.cargado = true;
         mostrarEstadoApi("listo");
@@ -898,7 +874,9 @@
         pintarComparador();
         if (window.AOS) AOS.refreshHard();
       })
-      .fail(function () {
+      .catch((error) => {
+        // Sin conexión, error HTTP de la API o fallo al procesar los datos
+        console.error(error);
         mostrarEstadoApi("error");
         $(".js-tabla").html("");
       });
